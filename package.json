@@ -13,7 +13,7 @@
     "test:app": "python3 tools/build_app.py && node tools/e2e_app.cjs"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.6.0",
+    "@capacitor/cli": "8.6.3",
     "playwright": "1.64.1",
     "wrangler": "4.156.2"
   },
