@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Dict, Set
 
 FILES = {
-    "_headers", "index.html", "404.html", "privacy.html", "proeftuin.html",
+    "_headers", "index.html", "404.html", "privacy.html", "stickers.html", "proeftuin.html",
     "styles.css", "mobiel.css", "sw.js", "manifest.webmanifest", "robots.txt", "sitemap.xml",
     "status.json",
 }

@@ -1589,6 +1589,10 @@ html.balbezit, html.balbezit body, html.balbezit a, html.balbezit button, html.b
   color: var(--ink); text-decoration: none; font-weight: 500; background: var(--paper-hi);
 }
 .doc .scroll .doc-links a:hover { background: var(--gold-hi); }
+.doc .stickers { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s-3); }
+.doc .scroll .stickers a { display: block; text-align: center; color: var(--ink); text-decoration: none; font-weight: 500; }
+.doc .stickers img { width: 100%; height: auto; display: block; }
+.doc .stickers span { display: block; margin-top: 4px; font-size: .9rem; }
 
 /* ═══════════ Responsief ═══════════ */
 
