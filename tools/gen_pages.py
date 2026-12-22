@@ -320,6 +320,7 @@ def doc_page(title: str, desc: str, path: str, body: str, *, noindex: bool = Fal
     <p>Voor iedereen die in het weekend in de kelderklasse speelt.</p>
     <nav aria-label="Footer">
       <a href="/plaatsen/">Plaatsen</a>
+      <a href="/stickers">Stickers</a>
 {sponsor_link}      <a href="/privacy">Privacy</a>
     </nav>
     <nav class="follow" aria-label="Volg ons">
@@ -354,6 +355,32 @@ def plaatsen_index() -> str:
         "/plaatsen/",
         body,
     )
+
+
+STICKERS_LIJST = [
+    ("01-afgelast", "Afgelast."), ("02-twijfel", "Twijfel."), ("03-spelen", "Spelen."),
+    ("04-bed-in", "Bed in."), ("05-veld-is-prima", "Het veld is prima."), ("06-bevroren", "Bevroren."),
+    ("07-ik-heb-gekeurd", "Ik heb gekeurd."), ("08-kevin", "Kevin. Ik zie je."), ("09-even-checken", "Even checken."),
+    ("10-derde-helft", "Derde helft."), ("11-geschorst", "Geschorst."), ("12-zie-je-wel", "Zie je wel."),
+]
+
+
+def stickers_body() -> str:
+    kaarten = "\n".join(
+        f'        <li><a href="/img/stickers/{n}.png" download><img src="/img/stickers/{n}.webp" '
+        f'alt="Henk-sticker: {html.escape(t)}" width="512" height="512" loading="lazy">'
+        f"<span>{html.escape(t)}</span></a></li>"
+        for n, t in STICKERS_LIJST
+    )
+    return f"""      <h1>Henk-stickers voor je teamapp</h1>
+      <p>Scheidsrechter Henk heeft een mening over elk weekend. Stuur hem naar je appgroep
+      als het veld toch weer te nat is, of als Kevin zich weer afmeldt.</p>
+      <p>Tik op een sticker om hem te bewaren en deel hem daarna als plaatje in WhatsApp,
+      Teams of je clubapp. Gratis, zonder account.</p>
+      <ul class="stickers">
+{kaarten}
+      </ul>
+      <p>Wil je weten of je potje echt doorgaat? <a href="/">Check je wedstrijd</a>.</p>"""
 
 
 SPONSOR = """      <h1>Adverteren en sponsoring</h1>
@@ -492,7 +519,7 @@ NOT_FOUND = """      <h1>Buitenspel.</h1>
 
 
 def sitemap() -> str:
-    urls = [f"{BASE_URL}/", f"{BASE_URL}/plaatsen/", f"{BASE_URL}/privacy"]
+    urls = [f"{BASE_URL}/", f"{BASE_URL}/plaatsen/", f"{BASE_URL}/stickers", f"{BASE_URL}/privacy"]
     if SPONSOR_LIVE:
         urls.insert(2, f"{BASE_URL}/sponsor")
     urls += [f"{BASE_URL}/plaatsen/{quote(slug(n))}" for n, _, _, _ in PLAATSEN]
@@ -525,10 +552,13 @@ def main() -> None:
     (ROOT / "privacy.html").write_text(doc_page(
         "Privacy", "Geen cookies, geen trackers. Zo gaat IsHetAlAfgelast.nl met je gegevens om.",
         "/privacy", PRIVACY), encoding="utf-8")
+    (ROOT / "stickers.html").write_text(doc_page(
+        "Henk-stickers", "Gratis stickers van scheidsrechter Henk voor je appgroep: afgelast, twijfel, spelen.",
+        "/stickers", stickers_body()), encoding="utf-8")
     (ROOT / "404.html").write_text(doc_page(
         "Pagina niet gevonden", "Deze pagina bestaat niet.", "/404", NOT_FOUND, noindex=True), encoding="utf-8")
     (ROOT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
-    log.info("%d plaatspagina's + index, privacy, 404, sitemap (sponsor: %s)", len(PLAATSEN), SPONSOR_LIVE)
+    log.info("%d plaatspagina's + index, privacy, stickers, 404, sitemap (sponsor: %s)", len(PLAATSEN), SPONSOR_LIVE)
 
 
 if __name__ == "__main__":
