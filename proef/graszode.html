@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Graszode op Henks veld (proef) | IsHetAlAfgelast.nl</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <link rel="icon" href="/img/icon-48.png" type="image/png">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/mobiel.css">
+  <link rel="stylesheet" href="/proef/graszode.css">
+  <script type="module" src="/proef/graszode.js"></script>
+</head>
+<body>
+  <section class="scene doc">
+    <div class="stage" aria-hidden="true">
+      <picture>
+        <source media="(orientation: portrait)" srcset="/img/scenes/kantine-m.webp" width="768" height="1376">
+        <img src="/img/scenes/kantine-d.webp" alt="" width="1376" height="768">
+      </picture>
+    </div>
+    <main class="scroll zode">
+      <h1>Graszode op Henks veld</h1>
+      <p>Voor 5 euro koop je een graszode op Henks veld en komt jullie teamnaam op dat vakje. Er valt niets te winnen en er wordt niet geloot: alleen volwassenen doen mee, en alleen met een teamnaam.</p>
+
+      <fieldset class="zode-staat">
+        <legend>Hoe ligt het veld erbij?</legend>
+        <div class="seg">
+          <label><input type="radio" name="staat" value="droog" checked><span>Droog</span></label>
+          <label><input type="radio" name="staat" value="modder"><span>Modder</span></label>
+          <label><input type="radio" name="staat" value="vorst"><span>Vorst</span></label>
+          <label><input type="radio" name="staat" value="sneeuw"><span>Sneeuw</span></label>
+        </div>
+      </fieldset>
+
+      <ol class="zode-veld" id="veld" data-staat="droog" aria-label="Henks veld, met voorbeeldnamen"></ol>
+      <p class="zode-noot">De teamnamen zijn voorbeelden. Er is nog niets verkocht.</p>
+
+      <div class="zode-koop">
+        <img id="henk" src="/img/stickers/05-veld-is-prima.webp" alt="Henk: het veld is prima." width="512" height="512">
+        <div>
+          <p class="zode-prijs">5 euro per graszode</p>
+          <p id="koop"></p>
+        </div>
+      </div>
+    </main>
+  </section>
+</body>
+</html>

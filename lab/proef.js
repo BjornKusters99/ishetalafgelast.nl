@@ -305,7 +305,8 @@ function aftrap(match, { signal, nodes }) {
       bordKaart(match, signal),
       paneel("toss", "Toss-advies", signal, { wedstrijd: match })));
   section.setAttribute("aria-labelledby", "aftrap-title");
-  scene.after(section);
+  // Een advertentie (js/advertentie.js) blijft direct onder de uitslag staan.
+  ($("#view-result .advertentie") || scene).after(section);
   nodes.push(section);
 }
 

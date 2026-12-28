@@ -1,0 +1,68 @@
+/* Proefpagina: bouwt op styles.css (.doc, .seg, .btn-plank). */
+.doc .zode { margin-top: clamp(24px, 6vh, 72px); }
+.zode-staat { border: 0; padding: 0; margin-top: var(--s-5); }
+.zode-staat .seg { grid-template-columns: repeat(4, 1fr); }
+.zode-staat legend { font-weight: 600; margin-bottom: var(--s-2); }
+
+.doc .zode-veld {
+  list-style: none; padding: 10px; margin-top: var(--s-4);
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+  border: 3px solid var(--ink); border-radius: var(--r-hand);
+  --lijn: rgb(255 255 255 / .75);
+  background:
+    repeating-linear-gradient(90deg, #5a9a36 0 12.5%, #4f8c2f 12.5% 25%);
+}
+.zode-veld li {
+  aspect-ratio: 1; min-width: 0; margin: 0; display: grid; place-items: center;
+  border: 1px dashed var(--lijn); border-radius: 4px;
+}
+.zode-veld span {
+  padding: 2px 3px; text-align: center; font-size: .78rem; font-weight: 600; line-height: 1.1;
+  background: var(--paper-hi); color: var(--ink); border-radius: 4px; max-width: 100%;
+}
+.doc .zode-veld[data-staat="modder"] {
+  background:
+    radial-gradient(ellipse 22% 14% at 25% 30%, #5b3a1e 60%, transparent 62%),
+    radial-gradient(ellipse 30% 20% at 68% 62%, #4b2f18 60%, transparent 62%),
+    radial-gradient(ellipse 18% 12% at 82% 18%, #6b4528 60%, transparent 62%),
+    radial-gradient(ellipse 24% 16% at 20% 82%, #5b3a1e 60%, transparent 62%),
+    repeating-linear-gradient(90deg, #6f6a2c 0 12.5%, #665a26 12.5% 25%);
+}
+.doc .zode-veld[data-staat="vorst"] {
+  --lijn: #fff;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / .9) 1px, transparent 2px) 0 0 / 13px 17px,
+    radial-gradient(circle, rgb(255 255 255 / .7) 1px, transparent 2px) 5px 7px / 19px 11px,
+    repeating-linear-gradient(90deg, #86ab98 0 12.5%, #7c9f8e 12.5% 25%);
+}
+.doc .zode-veld[data-staat="sneeuw"] {
+  --lijn: #7d95ab;
+  background:
+    radial-gradient(ellipse 40% 24% at 30% 35%, #fff 55%, transparent 70%),
+    radial-gradient(ellipse 45% 28% at 75% 70%, #fff 55%, transparent 70%),
+    #e3edf4;
+}
+.doc .zode-noot { font-size: .9rem; color: var(--ink-2); }
+
+.zode-koop { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-4); }
+.zode-koop img { width: 130px; height: auto; flex: none; }
+.zode-koop > div { min-width: 0; }
+.zode-prijs { font-family: var(--f-display); font-size: 1.5rem; }
+.doc .zode-koop .btn-plank { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.zode-koop .btn-plank:disabled { opacity: .55; cursor: not-allowed; }
+.zode-koop small { display: block; margin-top: var(--s-2); font-size: .85rem; }
+
+@media (max-width: 640px) {
+  .doc .zode-veld { grid-template-columns: repeat(5, 1fr); padding: 6px; }
+  .zode-koop { gap: var(--s-2); }
+  .zode-koop img { width: 72px; }
+  .zode-koop .btn-plank { font-size: 1rem; padding-inline: 12px; }
+  .zode-prijs { font-size: 1.25rem; }
+}
+
+/* Telefoon: 4 vakjes breed, anders past een teamnaam niet in zijn vakje. */
+@media (max-width: 599px) {
+  .doc .zode-veld { grid-template-columns: repeat(4, 1fr); padding: 6px; }
+  .zode-veld li { aspect-ratio: 5 / 4; }
+  .zode-veld span { padding-inline: 1px; font-size: .72rem; }
+}

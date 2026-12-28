@@ -6,6 +6,7 @@ import * as duel from "./duel.js";
 import { ELFTAL, validElftal, isReserve, dagFromParam, dagToParam, nextMatchDay, isMatchMorning, isZomerstop, localIso, parseNames } from "./team.js";
 import { DERBY, WEEKDAY, HOME_SHARE, HENK, STEP_TEXT, KEURING_TITLE, KEURING_LINES, FUN, FUN_ELFTAL, SHARE_MSG, KATER, DUEL, SEINTJE, consulText, noppenAdvies, wedstrijdVerslag, groupIndex } from "./teksten.js";
 import { renderExtra, el } from "./extra.js";
+import { toonAdvertentie } from "./advertentie.js";
 import { hangBoard, splash, thud } from "./moment.js";
 import { isApp, origin, SITE, appShare, appCopy, initApp, notifyPermission, planMatch } from "./native.js";
 
@@ -378,8 +379,10 @@ function clampNum(v, lo, hi, dflt) {
 }
 
 // In de app laadt een pagina als bestand (oss.html); op de site heet hij zonder .html.
-const pagePath = () => location.pathname.replace(/(?:index)?\.html$/, "");
-const localUrl = (q) => `${location.pathname}?${toParams(q)}`;
+// /ig, /yt en /tt tellen alleen de binnenkomst: na een check en in deellinks is het gewoon de homepage.
+const zonderKortPad = () => location.pathname.replace(/^\/(?:ig|yt|tt)(?:\.html)?$/, "/");
+const pagePath = () => zonderKortPad().replace(/(?:index)?\.html$/, "");
+const localUrl = (q) => `${zonderKortPad()}?${toParams(q)}`;
 const shareUrl = (q) => `${origin}${pagePath()}?${toParams(q)}`;
 // Alleen de link die je deelt krijgt kans en tijdstip; de adresbalk blijft zonder.
 const sharedUrl = (q, pct, at) => `${shareUrl(q)}&p=${pct}&ts=${Math.floor(at.getTime() / 1000)}`;
@@ -1548,6 +1551,8 @@ if (isApp) {
 }
 
 /* ─────────── Start ─────────── */
+
+if (!isApp) toonAdvertentie($(".scene--result"));
 
 const initial = fromParams(new URLSearchParams(location.search));
 if (initial) {

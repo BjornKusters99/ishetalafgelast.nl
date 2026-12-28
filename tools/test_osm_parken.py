@@ -31,7 +31,14 @@ def punt(n_m: float, e_m: float, **tags) -> dict:
     return {"type": "node", "lat": LAT + n_m * DLAT, "lon": LON + e_m * DLON, "tags": tags}
 
 
-PLAATSEN = {"elements": [punt(0, 0, place="town", name="Oss"), punt(40, 40, place="neighbourhood", name="Schadewijk")]}
+def woonplaats(naam: str, e_m: float, half_m: float) -> dict:
+    la, lo = LAT, LON + e_m * DLON
+    hw, hh = half_m * DLON, 5000 * DLAT
+    ring = [[lo - hw, la - hh], [lo + hw, la - hh], [lo + hw, la + hh], [lo - hw, la + hh], [lo - hw, la - hh]]
+    return {"properties": {"woonplaats": naam}, "geometry": {"type": "Polygon", "coordinates": [ring]}}
+
+
+PLAATSEN = {"features": [woonplaats("Oss", 0, 2000), woonplaats("'s-Hertogenbosch", 4000, 2000)]}
 
 
 def bouw(pitches, parken=(), straten=()):
@@ -76,8 +83,10 @@ class Bouw(unittest.TestCase):
         naam, plaats, soort, clubs, velden = uit[0]
         self.assertEqual((naam, plaats, soort, len(velden)), ("Sportpark De Rusheuvel", "Oss", 0, 2))
 
-    def test_place_is_a_town_not_a_neighbourhood(self):
-        self.assertEqual(bouw([veld(0, 0)], [omtrek(0, 0, 100, leisure="sports_centre", name="X")])[0][1], "Oss")
+    def test_place_is_the_woonplaats_the_park_lies_in(self):
+        self.assertEqual(bouw([veld(0, 1900)])[0][1], "Oss")
+        self.assertEqual(bouw([veld(0, 2100)])[0][1], "Den Bosch")
+        self.assertEqual(bouw([veld(0, 9000)])[0][1], "")
 
     def test_pitch_just_outside_the_outline_joins_the_park(self):
         uit = bouw([veld(0, 0), veld(0, 150)], [omtrek(0, 0, 60, leisure="sports_centre", name="Sportpark Zuid")])

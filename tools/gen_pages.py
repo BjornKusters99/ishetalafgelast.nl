@@ -17,6 +17,7 @@ import logging
 import math
 import html
 import re
+import unicodedata
 from functools import cache
 from pathlib import Path
 from urllib.parse import quote
@@ -34,6 +35,7 @@ SPONSOR_LIVE = False
 # <lastmod> in de sitemap. Met de hand bijwerken bij een inhoudelijke wijziging
 # van de pagina's: CI eist dat de gegenereerde bestanden gelijk blijven.
 LASTMOD = "2026-11-18"
+PARK_LASTMOD = "2026-12-28"
 
 # (naam, provincie, lat, lon) — coördinaten sync met backend DUTCH_CITIES
 PLAATSEN: list[tuple[str, str, float, float]] = [
@@ -269,6 +271,179 @@ def place_page(naam: str, prov: str) -> str:
         raise ValueError("plaats-input niet gevonden in index.html")
     # Vaste coördinaten: de check hoeft de plaats niet op te zoeken.
     return out.replace(city, f'value="{html.escape(naam)}" data-lat="{entry[2]}" data-lon="{entry[3]}" {city}', 1)
+
+
+# Parkpagina's staan niet in de repo: tools/build_site.py schrijft ze in _site/park/.
+# Alleen namen van een sportpark (soort 0) of club (soort 1); "Velden aan de ..." is geen naam.
+# Een naam of club die hierop past is geen voetbalpark of voetbalclub. Na een nieuwe
+# parken.json de namenlijst weer doorlezen: aan de naam alleen is niet alles te zien.
+GEEN_VOETBAL = re.compile(
+    # al eerder uitgesloten soorten
+    r"stadion|basic-fit|camping|\bschool\b|schoolstraat|college|lyceum|speeltuin|bungalow|vakantie|\bazc\b|kazerne|"
+    r"adventure|dorpshuis|fanshop|\bveld [a-z0-9]$|^\d+:|trapveld|trainings-veld|"
+    # zalen en hallen
+    r"(?:gym|sport|spel)zaal|hal\b|halfweg dome|squash|volley2beach|plaza sportz|friendship sports|"
+    # zwembaden
+    r"zwembad|\w+bad\b|aqua altena|"
+    # sportscholen en klimmen
+    r"health|fitclub|fitness|yoga|easy active|beweegr|fightclub|lesly|david lloyd|\blaco\b|klimbos|"
+    # racketsport: clubnamen beginnen met de afkorting ("Voetbalvereniging LTC" is wel voetbal)
+    r"racket|padel|tennis|^t\.[cv]\.|^tp[cv]\b|^tp valburg|^l\.?t\.?[cv]\b|^v\.?l\.?t\.?[bc]\b|^dltc\b|^g\.l\.t\.c|"
+    r"^m\.s\.t\.v|^ttv\b|^utv\b|^wltv\b|^htc\b|^rc de\b|"
+    # andere sporten en verenigingen
+    r"hockey|g\.m\.h\.c|korfbal|^c\.?k\.?v\.?\s|^k\.v\.|^kvc oranje|^ovvo$|american football|honkbal|^hcaw$|red sox|"
+    r"rugby|karate|tang soo|boxing|aikido|jeu de boules|kynologen|denksport|willem tell|scouting|ijsvereniging|"
+    r"hardloop|kameleon,|"
+    # profstadions, KNVB-terrein en losse gebouwen
+    r"arena$|euroborg|grolsch veste|adelaarshorst|\bknvb\b|c-zand|\bmfc\b|herenmarkt|"
+    # te algemeen om een park te noemen
+    r"^(?:gemeentelijk )?sport(?:park|velden|complex|accommodatie)$|^sportlaan west$|^tolhuislaan$|^dijckerhofweg$|"
+    r"^sportief$|^are you ready$", re.I)
+MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september",
+           "oktober", "november", "december"]
+RICHTING = ["noord-zuid", "noordoost-zuidwest", "oost-west", "noordwest-zuidoost"]
+
+
+def park_slug(naam: str, plaats: str) -> str:
+    kaal = unicodedata.normalize("NFKD", f"{naam} {plaats}").encode("ascii", "ignore").decode()
+    return slug(kaal)
+
+
+@cache
+def parken() -> dict[str, dict]:
+    """Sportparken met een bruikbare naam uit lab/parken.json, op slug.
+
+    Is de naam die van een zaal, bad of andere sport, dan krijgt het park de naam van de
+    voetbalclub ernaast; zonder club, of als die club al bij een ander park hoort, vervalt het.
+    """
+    data = json.loads((ROOT / "lab" / "parken.json").read_text(encoding="utf-8"))
+    rijen = []
+    for naam, plaats, soort, clubs, velden in data["parken"]:
+        naam = " ".join(naam.split())
+        if soort > 1 or not naam or not plaats or not velden:
+            continue
+        clubs = [c for c in clubs if not GEEN_VOETBAL.search(c) and not c.startswith("Sportpark")]
+        rijen.append((naam, plaats, clubs, velden))
+    eigen = [r for r in rijen if not GEEN_VOETBAL.search(r[0])]
+    bezet = {n for naam, _, clubs, _ in eigen for n in (naam, *clubs)}
+    vervangen = []
+    for naam, plaats, clubs, velden in rijen:
+        if GEEN_VOETBAL.search(naam):
+            club = next((c for c in clubs if c not in bezet), None)
+            if club:
+                bezet.add(club)
+                vervangen.append((club, plaats, clubs, velden))
+    uit: dict[str, dict] = {}
+    for naam, plaats, clubs, velden in eigen + vervangen:
+        s = park_slug(naam, plaats)
+        if s in uit:  # zelfde naam in dezelfde plaats: geen tweede pagina
+            continue
+        uit[s] = {
+            "naam": naam, "plaats": plaats, "clubs": clubs, "velden": velden,
+            "lat": round(sum(v[0] for v in velden) / len(velden), 4),
+            "lon": round(sum(v[1] for v in velden) / len(velden), 4),
+            "opgehaald": data["opgehaald"],
+        }
+    return uit
+
+
+def datum(iso: str) -> str:
+    jaar, maand, dag = (int(x) for x in iso.split("-"))
+    return f"{dag} {MAANDEN[maand - 1]} {jaar}"
+
+
+def opsomming(delen: list[str]) -> str:
+    return delen[0] if len(delen) == 1 else f"{', '.join(delen[:-1])} en {delen[-1]}"
+
+
+def park_feiten(park: dict) -> str:
+    velden = park["velden"]
+    n = len(velden)
+    grond = [v[5] for v in velden]
+    soorten = [f"{grond.count(k)} {label}" for k, label in ((1, "gras"), (2, "kunstgras"), (0, "zonder bekende ondergrond")) if grond.count(k)]
+    richtingen = [RICHTING[round(v[2] / 45) % 4] for v in velden]
+    telling = [f"{richtingen.count(r)} {r}" for r in RICHTING if r in richtingen]
+    lengtes = sorted({v[3] for v in velden})
+    lengte = f"{lengtes[0]} meter" if len(lengtes) == 1 else f"{lengtes[0]} tot {lengtes[-1]} meter"
+    rijen = [
+        ("Voetbalvelden", str(n)),
+        ("Ondergrond", opsomming(soorten)),
+        ("Ligging", opsomming(telling)),
+        ("Lengte", lengte),
+    ]
+    return "\n".join(f'          <tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in rijen)
+
+
+def park_page(s: str) -> str:
+    park = parken()[s]
+    e = html.escape
+    naam, plaats, lat, lon = park["naam"], park["plaats"], park["lat"], park["lon"]
+    n = len(park["velden"])
+    velden = "1 voetbalveld" if n == 1 else f"{n} voetbalvelden"
+    out = swap(TEMPLATE, "head", head_meta(
+        f"Gaat het door op {naam}? ({plaats}) | IsHetAlAfgelast.nl",
+        f"Wedstrijd op {naam} in {plaats} ({velden})? Check de kans op afgelasting met het weerbericht voor dit park.",
+        f"/park/{s}",
+        f"Gaat het door op {naam}?",
+    ))
+    out = swap(out, "hero", (
+        f'        <h1 id="title">Gaat het door op {e(naam)}?</h1>\n'
+        f'        <p class="lede">Wij halen het weer op voor dit park in {e(plaats)} en rekenen uit hoe groot '
+        "de kans op afgelasting is.</p>"
+    ))
+    out = swap(out, "intro", (
+        '      <header class="reken-head">\n'
+        f'        <p class="overline">Het rekenwerk voor {e(plaats)}</p>\n'
+        f'        <h2 id="reken-title">{e(naam)}: eerder dan de veldkeurder</h2>\n'
+        '        <div class="reken-lede">\n'
+        f"          <p>Je speelt in {e(plaats)}, op een park met {velden}. Kies je speeldag en aftrap, "
+        "dan rekenen we met het weerbericht voor deze plek.</p>\n"
+        '          <p>Scheids <button type="button" class="henk-link">Henk</button> heeft nog geen echte wedstrijd gefloten. '
+        "Ons model oefent op <strong>2.100 nagespeelde potjes</strong>. Een natte vinger met een rekenmachine dus. "
+        "Je club en de veldkeurder beslissen.</p>\n"
+        "        </div>\n"
+        "      </header>"
+    ))
+    clubs = ""
+    if park["clubs"]:
+        clubs = f"      <p>Voetbalclubs binnen 400 meter van de velden: {e(opsomming(park['clubs']))}.</p>\n"
+    buren = sorted((k for k in parken() if k != s),
+                   key=lambda k: (afstand((lat, lon), (parken()[k]["lat"], parken()[k]["lon"])), k))[:5]
+    links = "\n".join(
+        f'        <li><a href="/park/{k}">{e(parken()[k]["naam"])}</a> '
+        f'<span class="km">{nl(afstand((lat, lon), (parken()[k]["lat"], parken()[k]["lon"])))} km</span></li>'
+        for k in buren
+    )
+    out = swap(out, "places", (
+        '    <section class="places places--klimaat" aria-labelledby="park-title">\n'
+        f'      <h2 id="park-title">{e(naam)} op de kaart</h2>\n'
+        '      <table class="klimaat-tabel">\n'
+        f"        <tbody>\n{park_feiten(park)}\n        </tbody>\n"
+        "      </table>\n"
+        f"{clubs}"
+        f'      <p><a href="https://www.openstreetmap.org/#map=17/{lat}/{lon}" target="_blank" rel="noopener">Bekijk het park op OpenStreetMap</a></p>\n'
+        '      <p class="bron">Parkgegevens: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">'
+        f"© OpenStreetMap-bijdragers</a> (ODbL), opgehaald {datum(park['opgehaald'])}. Plaatsnaam: BAG (Kadaster). Klopt er iets niet? Pas het aan op OpenStreetMap.</p>\n"
+        "    </section>\n"
+        '    <section class="places" aria-labelledby="places-title">\n'
+        '      <h2 id="places-title">Parken in de buurt</h2>\n'
+        '      <ul class="place-list">\n'
+        f"{links}\n"
+        '        <li><a class="more" href="/plaatsen/">Alle plaatsen</a></li>\n'
+        "      </ul>\n"
+        "    </section>"
+    ))
+    city = 'placeholder="Plaats of dorp"'
+    if city not in out:
+        raise ValueError("plaats-input niet gevonden in index.html")
+    return out.replace(city, f'value="{e(naam)}" data-lat="{lat}" data-lon="{lon}" data-park {city}', 1)
+
+
+def write_parken(site: Path) -> int:
+    (site / "park").mkdir()
+    for s in parken():
+        (site / "park" / f"{s}.html").write_text(park_page(s), encoding="utf-8")
+    return len(parken())
 
 
 def doc_page(title: str, desc: str, path: str, body: str, *, noindex: bool = False) -> str:
@@ -523,10 +698,11 @@ def sitemap() -> str:
     if SPONSOR_LIVE:
         urls.insert(2, f"{BASE_URL}/sponsor")
     urls += [f"{BASE_URL}/plaatsen/{quote(slug(n))}" for n, _, _, _ in PLAATSEN]
+    paginas = [(u, LASTMOD) for u in urls] + [(f"{BASE_URL}/park/{s}", PARK_LASTMOD) for s in parken()]
     body = "\n".join(
-        f"  <url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod><changefreq>weekly</changefreq>"
+        f"  <url><loc>{u}</loc><lastmod>{d}</lastmod><changefreq>weekly</changefreq>"
         f"<priority>{'1.0' if i == 0 else '0.7'}</priority></url>"
-        for i, u in enumerate(urls)
+        for i, (u, d) in enumerate(paginas)
     )
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

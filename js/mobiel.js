@@ -134,7 +134,7 @@ function codesInPlaatsveld() {
 // Vijf keer snel op het logo is de Konami-code van de telefoon. Eén tik op de homepage: terug naar boven.
 function logoTikken() {
   const brand = $(".topbar .brand");
-  if (!brand || location.pathname !== "/") return;
+  if (!brand || !/^\/(?:ig|yt|tt)?$/.test(location.pathname)) return;
   let tikken = 0;
   let timer = 0;
   brand.addEventListener("click", (e) => {

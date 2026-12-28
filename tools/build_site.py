@@ -73,9 +73,25 @@ def build_site(root: Path, output: Path) -> None:
     logging.info("Built %d public files in %s", len(paths), output)
 
 
+# Korte paden voor de links in de socialbio's: eigen regel in Web Analytics, canonical blijft "/".
+SHORT_PATHS = ("ig", "yt", "tt")
+
+
+def add_web_pages(output: Path) -> None:
+    """Add the pages only the website needs: bio-link copies of the homepage and the park pages."""
+    from gen_pages import write_parken
+
+    for name in SHORT_PATHS:
+        shutil.copyfile(output / "index.html", output / f"{name}.html")
+    count = write_parken(output)
+    logging.info("Added %d park pages and %d short paths", count, len(SHORT_PATHS))
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("_site"))
     args = parser.parse_args()
     build_site(Path(__file__).resolve().parents[1], args.output)
+    # Alleen voor de website, niet voor de app-bundel (die roept build_site() zelf aan).
+    add_web_pages(args.output)

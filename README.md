@@ -87,6 +87,17 @@ python3 tools/gen_pages.py
 De publicatiebuild geeft `sw.js` automatisch een cacheversie op basis van
 alle publieke bestanden. Test de build, niet een oude `_site`-map.
 
+`tools/build_site.py` (dus `npm run build`) voegt alleen voor de website toe:
+
+- `/ig`, `/yt`, `/tt`: kopie van de homepage voor de socialbio's, zodat Web
+  Analytics ze apart telt. Canonical blijft `/`.
+- `/park/<naam>-<plaats>`: een pagina per sportpark met een naam uit
+  `lab/parken.json` (OpenStreetMap, ODbL). Ze staan niet in de repo, wel in
+  `sitemap.xml`.
+
+Het advertentieblok staat uit: zie `docs/ADVERTENTIES.md`. `proef/` is alleen
+lokaal (`python3 -m http.server` vanuit de repo-root) en komt niet in de build.
+
 ## Lokaal testen
 
 ```bash

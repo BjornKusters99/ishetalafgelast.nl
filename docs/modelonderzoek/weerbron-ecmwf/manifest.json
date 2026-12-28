@@ -1,0 +1,273 @@
+{
+ "run": "2026-12-28T00:00:00+00:00",
+ "bron": "https://storage.googleapis.com/ecmwf-open-data",
+ "attribution": {
+  "copyright": "This service is based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF)",
+  "source": "www.ecmwf.int",
+  "licence": "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/",
+  "disclaimer": "ECMWF does not accept any liability whatsoever for any error or omission in the data, their availability, or for any loss or damage arising from their use.",
+  "modified": "Point extraction from the grid and aggregation to local days"
+ },
+ "match_days": [
+  "2026-12-28",
+  "2026-12-30",
+  "2027-01-02"
+ ],
+ "hres_resolution": "0p1",
+ "ens_resolution": "0p25",
+ "members": 51,
+ "bytes": 8222091358,
+ "places": [
+  {
+   "name": "Alkmaar",
+   "lat": 52.6324,
+   "lon": 4.7534
+  },
+  {
+   "name": "Almelo",
+   "lat": 52.3567,
+   "lon": 6.6685
+  },
+  {
+   "name": "Almere",
+   "lat": 52.3508,
+   "lon": 5.2647
+  },
+  {
+   "name": "Amersfoort",
+   "lat": 52.1561,
+   "lon": 5.3878
+  },
+  {
+   "name": "Amsterdam",
+   "lat": 52.3676,
+   "lon": 4.9041
+  },
+  {
+   "name": "Apeldoorn",
+   "lat": 52.2112,
+   "lon": 5.9699
+  },
+  {
+   "name": "Arnhem",
+   "lat": 51.9851,
+   "lon": 5.8987
+  },
+  {
+   "name": "Assen",
+   "lat": 52.9925,
+   "lon": 6.5625
+  },
+  {
+   "name": "Breda",
+   "lat": 51.5719,
+   "lon": 4.7683
+  },
+  {
+   "name": "Delft",
+   "lat": 52.0116,
+   "lon": 4.3571
+  },
+  {
+   "name": "Den Bosch",
+   "lat": 51.6978,
+   "lon": 5.3037
+  },
+  {
+   "name": "Den Haag",
+   "lat": 52.0705,
+   "lon": 4.3007
+  },
+  {
+   "name": "Deventer",
+   "lat": 52.266,
+   "lon": 6.1552
+  },
+  {
+   "name": "Dordrecht",
+   "lat": 51.8133,
+   "lon": 4.6901
+  },
+  {
+   "name": "Ede",
+   "lat": 52.0484,
+   "lon": 5.664
+  },
+  {
+   "name": "Eindhoven",
+   "lat": 51.4416,
+   "lon": 5.4697
+  },
+  {
+   "name": "Emmen",
+   "lat": 52.7792,
+   "lon": 6.9069
+  },
+  {
+   "name": "Enschede",
+   "lat": 52.2215,
+   "lon": 6.8937
+  },
+  {
+   "name": "Gouda",
+   "lat": 52.0175,
+   "lon": 4.7086
+  },
+  {
+   "name": "Groningen",
+   "lat": 53.2194,
+   "lon": 6.5665
+  },
+  {
+   "name": "Haarlem",
+   "lat": 52.3874,
+   "lon": 4.6462
+  },
+  {
+   "name": "Heerlen",
+   "lat": 50.8882,
+   "lon": 5.9713
+  },
+  {
+   "name": "Helmond",
+   "lat": 51.4758,
+   "lon": 5.6611
+  },
+  {
+   "name": "Hilversum",
+   "lat": 52.2292,
+   "lon": 5.1669
+  },
+  {
+   "name": "Hoorn",
+   "lat": 52.6422,
+   "lon": 5.0593
+  },
+  {
+   "name": "Leeuwarden",
+   "lat": 53.2012,
+   "lon": 5.7999
+  },
+  {
+   "name": "Leiden",
+   "lat": 52.1601,
+   "lon": 4.497
+  },
+  {
+   "name": "Lelystad",
+   "lat": 52.5185,
+   "lon": 5.4714
+  },
+  {
+   "name": "Maastricht",
+   "lat": 50.8514,
+   "lon": 5.691
+  },
+  {
+   "name": "Nieuwegein",
+   "lat": 52.0286,
+   "lon": 5.0817
+  },
+  {
+   "name": "Nijmegen",
+   "lat": 51.8126,
+   "lon": 5.8372
+  },
+  {
+   "name": "Oss",
+   "lat": 51.7649,
+   "lon": 5.5181
+  },
+  {
+   "name": "Rotterdam",
+   "lat": 51.9225,
+   "lon": 4.4792
+  },
+  {
+   "name": "Roosendaal",
+   "lat": 51.5348,
+   "lon": 4.4555
+  },
+  {
+   "name": "Spijkenisse",
+   "lat": 51.845,
+   "lon": 4.3292
+  },
+  {
+   "name": "Tilburg",
+   "lat": 51.5555,
+   "lon": 5.0913
+  },
+  {
+   "name": "Utrecht",
+   "lat": 52.0907,
+   "lon": 5.1214
+  },
+  {
+   "name": "Vlaardingen",
+   "lat": 51.9117,
+   "lon": 4.3422
+  },
+  {
+   "name": "Zwolle",
+   "lat": 52.5168,
+   "lon": 6.083
+  },
+  {
+   "name": "Alphen aan den Rijn",
+   "lat": 52.1292,
+   "lon": 4.6554
+  }
+ ],
+ "missing": [],
+ "gust_hours_per_step": {
+  "3": 1,
+  "6": 1,
+  "9": 1,
+  "12": 1,
+  "15": 1,
+  "18": 1,
+  "21": 1,
+  "24": 1,
+  "27": 1,
+  "30": 1,
+  "33": 1,
+  "36": 1,
+  "39": 1,
+  "42": 1,
+  "45": 1,
+  "48": 1,
+  "51": 1,
+  "54": 1,
+  "57": 1,
+  "60": 1,
+  "63": 1,
+  "66": 1,
+  "69": 1,
+  "72": 1,
+  "75": 1,
+  "78": 1,
+  "81": 1,
+  "84": 1,
+  "87": 1,
+  "90": 1,
+  "93": 3,
+  "96": 3,
+  "99": 3,
+  "102": 3,
+  "105": 3,
+  "108": 3,
+  "111": 3,
+  "114": 3,
+  "117": 3,
+  "120": 3,
+  "123": 3,
+  "126": 3,
+  "129": 3,
+  "132": 3,
+  "135": 3,
+  "138": 3,
+  "141": 3,
+  "144": 3
+ }
+}
