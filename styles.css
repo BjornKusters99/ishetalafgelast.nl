@@ -571,6 +571,17 @@ h1, h2, h3 { font-weight: 400; }
 .follow-row { display: flex; align-items: center; gap: var(--s-2); }
 .follow-row span { flex: none; margin-right: var(--s-2); font-family: var(--f-hand); font-size: 1.3rem; }
 
+/* ═══════════ Advertentie (standaard uit, js/advertentie.js) ═══════════ */
+
+.advertentie {
+  width: min(100% - 32px, 560px); margin: var(--s-6) auto; padding: var(--s-3) var(--s-4) var(--s-4);
+  background: var(--paper-hi); color: var(--ink); text-align: center;
+  border: var(--line) solid var(--ink); border-radius: var(--r-hand); box-shadow: 0 4px 0 var(--ink);
+}
+.advertentie p { font-size: .8rem; font-weight: 500; color: var(--ink-2); margin-bottom: var(--s-2); text-align: left; }
+.advertentie a { display: block; font-weight: 600; text-underline-offset: 3px; padding-block: var(--s-2); overflow-wrap: anywhere; }
+.advertentie img { margin: 0 auto var(--s-2); height: auto; max-height: 160px; object-fit: contain; }
+
 /* ═══════════ Plaatsen ═══════════ */
 
 .places {

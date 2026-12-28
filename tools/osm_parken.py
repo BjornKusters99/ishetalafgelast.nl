@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Build lab/parken.json: every football pitch in the Netherlands from OpenStreetMap, grouped into named sports parks.
 
-Run:  python3 tools/osm_parken.py                 (fetches four Overpass answers, caches them in .osm-cache/)
-      python3 tools/osm_parken.py --cache DIR     (reuses pitches.json, parken-raw.json, plaats-raw.json, straat-raw.json from DIR)
+Run:  python3 tools/osm_parken.py                 (fetches Overpass and PDOK answers, caches them in .osm-cache/)
+      python3 tools/osm_parken.py --cache DIR     (reuses pitches.json, parken-raw.json, straat-raw.json, woonplaatsen.json from DIR)
 
 Output: { bron, opgehaald, uitleg, parken: [[naam, plaats, soort, clubs, velden], ...] }
 - naam: the name people know the park by, see soort.
-- plaats: nearest city, town or village.
+- plaats: the BAG woonplaats the park lies in.
 - soort: 0 name of the sports park in OSM, 1 name of the club that plays there, 2 named after the street, 3 no name found.
 - clubs: names of football clubs within 400 m (used to match the home team someone types).
 - velden: [[lat, lon, richting, lengte, breedte, ondergrond], ...]: centre (4 decimals), long axis in degrees from
   north (0-179), length and width in metres, surface 0 unknown, 1 grass, 2 artificial turf.
-Data: (c) OpenStreetMap contributors, ODbL. Public map data only, no personal data.
+Data: (c) OpenStreetMap contributors, ODbL; place names from the BAG (Kadaster, CC0). Public map data only, no personal data.
 """
 from __future__ import annotations
 
@@ -38,7 +38,11 @@ IN_NL = lambda lat, lon: _S <= lat <= _N and _W <= lon <= _E  # noqa: E731
 ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 PARK_QUERY = (f'[out:json][timeout:600][bbox:{BBOX}];'
               '(nwr["leisure"~"^(sports_centre|stadium)$"]["name"];nwr["club"]["sport"~"soccer"]["name"];);out geom qt;')
-PLACE_QUERY = f'[out:json][timeout:300][bbox:{BBOX}];node["place"~"^(city|town|village)$"]["name"];out qt;'
+# Plaatsnaam = de woonplaats (BAG, CC0) waarin het park ligt. De dichtstbijzijnde plaats uit OSM
+# gaf langs de grens Belgische en Duitse dorpen.
+WOONPLAATS_WFS = ("https://service.pdok.nl/lv/bag/wfs/v2_0?service=WFS&version=2.0.0&request=GetFeature"
+                  "&typeNames=bag:woonplaats&outputFormat=application/json&srsName=EPSG:4326&count=1000&startIndex={}")
+ROEPNAAM = {"'s-Gravenhage": "Den Haag", "'s-Hertogenbosch": "Den Bosch"}
 
 M_LAT = 110_574
 M_LON = 111_320 * math.cos(math.radians(52.2))  # metres per degree of longitude, good enough for the Netherlands
@@ -180,6 +184,36 @@ class Rooster:
         return out
 
 
+def fetch_woonplaatsen() -> dict:
+    features: list = []
+    while True:
+        req = urllib.request.Request(WOONPLAATS_WFS.format(len(features)), headers={"User-Agent": "ishetalafgelast-build/1.0"})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            deel = json.load(r)["features"]
+        features += deel
+        if len(deel) < 1000:
+            return {"features": features}
+
+
+def woonplaats_zoeker(geo: dict):
+    """Geeft een functie (x, y) -> naam van de woonplaats waar dat punt in ligt, of ""."""
+    rooster = Rooster()
+    for f in geo["features"]:
+        g = f["geometry"]
+        for poly in g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]:
+            ringen = [[xy(p[1], p[0]) for p in ring] for ring in poly]
+            xs, ys = zip(*ringen[0])
+            naam = f["properties"]["woonplaats"]
+            rooster.add(min(xs), min(ys), max(xs), max(ys), (ROEPNAAM.get(naam, naam), ringen))
+
+    def zoek(x: float, y: float) -> str:
+        # De eerste ring is de omtrek, de rest zijn gaten (een andere woonplaats erbinnen).
+        return next((naam for naam, ringen in rooster.near(x, y, 0)
+                     if inside(x, y, ringen[0]) and not any(inside(x, y, gat) for gat in ringen[1:])), "")
+
+    return zoek
+
+
 def straatnaam(naam: str) -> str:
     """"Molenweg" -> "Velden aan de Molenweg"; "De Vierhoeven" -> "Velden aan De Vierhoeven"."""
     if re.match(r"^(de|het|'t|den)\s", naam, re.I):
@@ -187,7 +221,7 @@ def straatnaam(naam: str) -> str:
     return f"Velden aan de {naam}"
 
 
-def bouw(pitches: dict, parken_raw: dict, plaatsen_raw: dict, straten_raw: dict | None) -> list:
+def bouw(pitches: dict, parken_raw: dict, woonplaatsen: dict, straten_raw: dict | None) -> list:
     velden = []
     for el in pitches.get("elements", []):
         if el.get("type") != "way":
@@ -328,27 +362,16 @@ def bouw(pitches: dict, parken_raw: dict, plaatsen_raw: dict, straten_raw: dict 
             park["naam"], park["soort"] = straatnaam(min(kandidaten)[1]), 2
 
     alle = samenvoegen(parken + naamloos)
-    plaatsen =[(el["tags"]["name"], xy(el["lat"], el["lon"]), el["tags"]["place"])
-                for el in plaatsen_raw.get("elements", [])
-                if el.get("tags", {}).get("name") and "lat" in el and el["tags"].get("place") in ("city", "town", "village")]
-    plaats_rooster = Rooster()
-    for p in plaatsen:
-        plaats_rooster.add(*p[1], *p[1], p)
+    woonplaats = woonplaats_zoeker(woonplaatsen)
     uit = []
     for park in alle:
         cx, cy = midden(park)
-        plaats = ""
-        for r in (3000, 8000, 20000):
-            buren = [(math.dist((cx, cy), p[1]), p[0]) for p in plaats_rooster.near(cx, cy, r)]
-            if buren:
-                plaats = min(buren)[1]
-                break
         namen = []
         for v in park["velden"]:
             for naam, c in club_rooster.near(*v["xy"], CLUB_M):
                 if math.dist(v["xy"], c) <= CLUB_M and naam not in namen:
                     namen.append(naam)
-        uit.append([park["naam"] or "", plaats, park["soort"], namen, sorted((v["v"] for v in park["velden"]), key=lambda v: (v[0], v[1]))])
+        uit.append([park["naam"] or "", woonplaats(cx, cy), park["soort"], namen, sorted((v["v"] for v in park["velden"]), key=lambda v: (v[0], v[1]))])
     uit.sort(key=lambda p: (p[4][0][0], p[4][0][1]))
     return uit
 
@@ -374,7 +397,7 @@ def midden(park: dict) -> tuple[float, float]:
 
 def zonder_naam_punten(pitches: dict, parken_raw: dict) -> list[tuple[float, float]]:
     """Centres of the parks that steps 1-4 cannot name: those need a street name."""
-    parken = bouw(pitches, parken_raw, {"elements": []}, None)
+    parken = bouw(pitches, parken_raw, {"features": []}, None)
     out = []
     for p in parken:
         if p[2] == 3:
@@ -397,7 +420,10 @@ def main() -> None:
 
     pitches = raw("pitches.json", PITCH_QUERY)
     parken_raw = raw("parken-raw.json", PARK_QUERY)
-    plaatsen_raw = raw("plaats-raw.json", PLACE_QUERY)
+    woon_file = args.cache / "woonplaatsen.json"
+    if not woon_file.exists():
+        woon_file.write_text(json.dumps(fetch_woonplaatsen()))
+    woonplaatsen = json.loads(woon_file.read_text())
     straat_file = args.cache / "straat-raw.json"
     if not straat_file.exists():
         punten = zonder_naam_punten(pitches, parken_raw)
@@ -407,7 +433,7 @@ def main() -> None:
         straat_file.write_text(json.dumps({"elements": elementen}))
     straten_raw = json.loads(straat_file.read_text())
 
-    parken = bouw(pitches, parken_raw, plaatsen_raw, straten_raw)
+    parken = bouw(pitches, parken_raw, woonplaatsen, straten_raw)
     out = {
         "bron": "© OpenStreetMap-bijdragers (ODbL)",
         "opgehaald": dt.date.today().isoformat(),

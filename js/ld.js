@@ -7,7 +7,8 @@ const city = document.querySelector("#city");
 const plaats = city?.dataset.lat ? city.value : "";
 
 const crumbs = [["IsHetAlAfgelast.nl", `${BASE}/`]];
-if (plaats) crumbs.push(["Plaatsen", `${BASE}/plaatsen/`], [plaats, canonical]);
+// Een parkpagina hangt niet onder de plaatsenlijst.
+if (plaats) crumbs.push(...("park" in city.dataset ? [] : [["Plaatsen", `${BASE}/plaatsen/`]]), [plaats, canonical]);
 
 // Onze eigen kanalen staan als rel="me" in de footer.
 const sameAs = [...document.querySelectorAll('.site-footer a[rel~="me"]')].map((a) => a.href);

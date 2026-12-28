@@ -187,6 +187,11 @@ const noBeacon = (rt) => rt.fulfill({ contentType: "text/javascript", body: "" }
   await mock(p4);
   const p4Geo = [];
   p4.on("request", (r) => r.url().includes("geocoding-api") && p4Geo.push(r.url()));
+  // Parkpagina: dezelfde check, zonder scriptfouten.
+  const parkErrs = [];
+  p4.on("pageerror", (e) => parkErrs.push(e.message));
+  await p4.goto(BASE + "/park/sportpark-de-marke-pesse.html", { waitUntil: "networkidle" });
+  ok(parkErrs.length === 0 && (await p4.title()).startsWith("Gaat het door op Sportpark De Marke?"), "parkpagina: laadt zonder scriptfouten " + parkErrs.join(" | "));
   await p4.goto(BASE + "/plaatsen/utrecht.html", { waitUntil: "networkidle" });
   ok((await p4.inputValue("#city")) === "Utrecht", "plaatspagina vooringevuld");
   const ld = JSON.parse(await p4.$eval('script[type="application/ld+json"]', (s) => s.textContent));

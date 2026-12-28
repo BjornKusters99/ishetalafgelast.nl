@@ -43,3 +43,6 @@ _app/
 
 # Ruwe Overpass-antwoorden voor tools/osm_parken.py
 .osm-cache/
+
+# Weather files built by tools/weerbron
+.weerbron/

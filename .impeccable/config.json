@@ -413,6 +413,15 @@
         ],
         "createdAt": "2026-11-19T12:16:25.434Z",
         "reason": "agent-verified: styles.css .egg-bubble::after is the speech-bubble tail, a 16px square rotated 45deg with two ink borders forming the outline, not a side accent on a card"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "proef/graszode.css"
+        ],
+        "createdAt": "2026-12-28T19:09:59.125Z",
+        "reason": "agent (Sanne): the stripes and boxes are a drawn football pitch split into purchasable sods, a literal domain motif; checked in screenshots at 390 and 1366 px"
       }
     ]
   }

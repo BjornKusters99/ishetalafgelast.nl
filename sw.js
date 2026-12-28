@@ -17,6 +17,7 @@ const CORE = [
   "/js/team.js",
   "/js/duel.js",
   "/js/extra.js",
+  "/js/advertentie.js",
   "/js/ld.js",
   "/js/moment.js",
   "/js/route.js",
@@ -56,7 +57,8 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || url.origin !== location.origin) return;
   // Cloudflare serveert pagina's zonder .html; oude links met .html blijven geldig.
   const page = /^\/(?:index\.html|privacy(?:\.html)?|404(?:\.html)?)?$/.test(url.pathname)
-    || /^\/plaatsen\/(?:[a-z-]+(?:\.html)?)?$/.test(url.pathname);
+    || /^\/plaatsen\/(?:[a-z-]+(?:\.html)?)?$/.test(url.pathname)
+    || /^\/(?:ig|yt|tt|park\/[a-z0-9-]+)(?:\.html)?$/.test(url.pathname);
   // lab/: het tactiekbord en de rest. Niet vooraf ophalen (te zwaar voor elke bezoeker); na één keer online werkt het offline.
   const asset = CORE.includes(url.pathname) || /^\/img\/(?:scenes\/)?[a-z0-9-]+\.(?:webp|png|jpg)$/.test(url.pathname)
     || /^\/lab\/[a-z]+\.(?:js|css)$/.test(url.pathname);
